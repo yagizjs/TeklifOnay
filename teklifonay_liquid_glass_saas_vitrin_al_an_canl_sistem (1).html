@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeklifOnay — Liquid Glass Akıllı Teklif & Dijital Onay Sistemi</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Editöryal & Modern Tipografi: Plus Jakarta Sans + Instrument Serif + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.14);
+      --glass-bg-strong: rgba(255, 255, 255, 0.22);
+      --glass-border: rgba(255, 255, 255, 0.32);
+      --glass-highlight: rgba(255, 255, 255, 0.65);
+    }
+
+    body {
+      background-color: #0b1222;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* ===================================================================== */
+    /* iOS LIQUID GLASS — ATMOSFERİK IŞIK KÜRELERİ VE SIVI CAM KATMANLARI   */
+    /* ===================================================================== */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.24), transparent 46%),
+        radial-gradient(circle at 82% 18%, rgba(129, 140, 248, 0.25), transparent 48%),
+        radial-gradient(circle at 50% 78%, rgba(45, 212, 191, 0.18), transparent 54%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(11, 18, 34, 0.92) 100%);
+    }
+
+    .liquid-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.72;
+      animation: liquidDrift 18s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 540px;
+      height: 540px;
+      top: -120px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.55), rgba(56, 189, 248, 0.12));
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      top: 18%;
+      right: -110px;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.48), rgba(244, 114, 182, 0.1));
+      animation-delay: -6s;
+    }
+
+    .orb-3 {
+      width: 580px;
+      height: 440px;
+      bottom: 8%;
+      left: 24%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.38), rgba(14, 165, 233, 0.08));
+      animation-delay: -11s;
+    }
+
+    @keyframes liquidDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(34px, -26px, 0) scale(1.07); }
+      100% { transform: translate3d(-24px, 28px, 0) scale(0.96); }
+    }
+
+    /* Gerçek Sıvı Cam Yüzeyi (Artırılmış Buzlu Cam Opaklığı + Speküler Kenar) */
+    .liquid-glass {
+      position: relative;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.10) 48%,
+        rgba(255, 255, 255, 0.15) 100%
+      );
+      backdrop-filter: blur(34px) saturate(205%);
+      -webkit-backdrop-filter: blur(34px) saturate(205%);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      box-shadow:
+        0 24px 60px -15px rgba(2, 6, 23, 0.52),
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.58),
+        inset 0 -1px 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* İmleci takip eden speküler cam yansıması */
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        480px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(255, 255, 255, 0.24),
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .liquid-glass:hover::before {
+      opacity: 1;
+    }
+
+    /* Sıvı Cam Hap Buton (Liquid Pill) */
+    .liquid-pill-btn {
+      position: relative;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(226, 232, 240, 0.88) 100%
+      );
+      color: #060913;
+      box-shadow:
+        0 12px 32px -6px rgba(255, 255, 255, 0.28),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1),
+        inset 0 -2px 4px rgba(15, 23, 42, 0.15);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .liquid-pill-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow:
+        0 18px 40px -6px rgba(255, 255, 255, 0.38),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1);
+    }
+
+    .liquid-pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* İnce sıvı cam ikon yuvası (Squircle) */
+    .glass-squircle {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.5),
+        0 8px 20px -4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Kaydırma ile beliren yumuşak geçiş */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* İmza kanvası dokunmatik kaydırma engeli */
+    #signatureCanvas {
+      touch-action: none;
+    }
+
+    /* Yazdırma (PDF çıktısı) sırasında #printMount içindeki temiz A4 belgeyi bas */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      html,
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      body > *:not(#printMount) {
+        display: none !important;
+      }
+      #printMount {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+      }
+      #printMount #printableQuoteSheet {
+        max-width: 100% !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 16px !important;
+      }
+      #printMount .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-300 selection:text-slate-950">
+
+  <!-- Arka Plan Atmosferik Sıvı Cam Işıkları -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="liquid-orb orb-1"></div>
+    <div class="liquid-orb orb-2"></div>
+    <div class="liquid-orb orb-3"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. YÜZEN LIQUID GLASS ÜST BAR (FLOATING ISLAND NAV)                   -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-3 z-40 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto liquid-glass rounded-full px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <!-- Marka Kimliği -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-xl glass-squircle flex items-center justify-center text-white transition-transform duration-300 group-hover:scale-105">
+          <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <span class="font-extrabold tracking-tight text-white text-base">
+          Teklif<span class="font-serif italic font-normal text-xl text-sky-300 ml-0.5">Onay</span>
+        </span>
+      </a>
+
+      <!-- Sade Gezinme Bağlantıları -->
+      <nav class="hidden md:flex items-center gap-8 text-xs font-semibold tracking-wide text-slate-300">
+        <a href="#canli-sistem" class="hover:text-white transition">Canlı Stüdyo</a>
+        <a href="#neden-biz" class="hover:text-white transition">Deneyim</a>
+        <a href="#paketler" class="hover:text-white transition">Planlar</a>
+      </nav>
+
+      <!-- Hemen Dene Hap Buton -->
+      <a href="#canli-sistem" class="liquid-pill-btn px-4 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
+        <span>Sistemi Dene</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. HERO — EDİTÖRYAL TİPOGRAFİ & LIQUID GLASS CANLI KART               -->
+  <!-- ===================================================================== -->
+  <section class="relative z-10 pt-14 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+      <!-- Sol: Vurucu Kısa Başlık -->
+      <div class="lg:col-span-7 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass text-xs font-semibold text-sky-200 mb-7">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-300 animate-ping"></span>
+          <span>Yeni Nesil B2B Teklif Deneyimi</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl lg:text-[64px] font-extrabold tracking-[-0.035em] leading-[1.04] text-white">
+          PDF Gönderme. <br />
+          <span class="font-serif italic font-normal text-5xl sm:text-7xl lg:text-[76px] bg-gradient-to-r from-white via-sky-200 to-indigo-200 bg-clip-text text-transparent">
+            Link At, İmzayı Kap.
+          </span>
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-slate-300/90 font-normal max-w-xl mx-auto lg:mx-0 leading-relaxed">
+          60 saniyede teklif linki üret. Müşterin WhatsApp'tan açsın, telefon ekranına parmağıyla imza atsın, satış anında kapansın.
+        </p>
+
+        <div class="mt-9 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+          <a href="#canli-sistem" class="liquid-pill-btn w-full sm:w-auto px-7 py-4 rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2.5">
+            <span>Aşağıda Canlı Test Et</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </a>
+          <span class="text-xs font-medium text-slate-400">Kurulum yok • Müşteri uygulama indirmez</span>
+        </div>
+      </div>
+
+      <!-- Sağ: Yüzen Liquid Glass Canlı Onay Kartı -->
+      <div class="lg:col-span-5">
+        <div class="liquid-glass rounded-[32px] p-6 sm:p-7 max-w-md mx-auto">
+          <div class="flex items-center justify-between pb-5 border-b border-white/15">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl glass-squircle flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-[11px] font-mono uppercase tracking-widest text-sky-300/90">Anlık Bildirim</p>
+                <p class="text-sm font-bold text-white">Teklif #TKL-104 Onaylandı</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-slate-200">
+              Az önce
+            </span>
+          </div>
+
+          <div class="py-5 space-y-3.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Müşteri</span>
+              <span class="font-semibold text-white">Ahmet Yılmaz • Mobil İmza</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Görüntülenme</span>
+              <span class="font-semibold text-sky-300">3 Kez Açıldı</span>
+            </div>
+            <div class="pt-3 border-t border-white/10 flex items-baseline justify-between">
+              <span class="text-slate-300 font-medium">Kazanılan Tutar</span>
+              <span class="font-mono text-2xl font-bold text-white tracking-tight">₺82.550,00</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.06] border border-white/15 px-4 py-3 flex items-center justify-between text-xs">
+            <span class="inline-flex items-center gap-2 text-slate-200 font-medium">
+              <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+              Fiyat & İmza Kilitlendi
+            </span>
+            <span class="font-mono text-[10px] text-sky-300">PDF HAZIR</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. DOĞRUDAN GÖMÜLÜ ÇALIŞAN CANLI SİSTEM (SIFIR IFRAME — %100 AKTİF)   -->
+  <!-- ===================================================================== -->
+  <section id="canli-sistem" class="relative z-10 py-10 sm:py-16 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+
+      <!-- Üst Başlık ve İnteraktif Rehber Seçici -->
+      <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-6">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-sky-300">Canlı Çalışan Ürün</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">
+            Gerçek Sistemi <span class="font-serif italic font-normal text-3xl sm:text-5xl text-sky-200">Burada Kullanın</span>
+          </h2>
+        </div>
+
+        <!-- Etkileşimli Adım Butonları (Tıklayınca ilgili ekranı açar & ne işe yaradığını gösterir) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="guidedJump('dashboard')"
+            class="px-3.5 py-2 rounded-full liquid-glass text-xs font-semibold text-white hover:border-sky-300/60 transition inline-flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-white/15 text-[11px] font-bold flex items-center justify-center">1</span>
+            <span>Şirket Panelini Gör</span>
+          </button>
+          <button type="button" onclick="guidedJump('seller')"
+            class="px-3.5 py-2 rounded-full liquid-glass text-xs font-semibold text-white hover:border-sky-300/60 transition inline-flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-white/15 text-[11px] font-bold flex items-center justify-center">2</span>
+            <span>Teklif Oluştur</span>
+          </button>
+          <button type="button" onclick="guidedJump('client')"
+            class="px-3.5 py-2 rounded-full liquid-glass text-xs font-semibold text-white hover:border-sky-300/60 transition inline-flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-white/15 text-[11px] font-bold flex items-center justify-center">3</span>
+            <span>Müşteri Gibi İmzala</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SIVI CAM UYGULAMA PENCERESİ -->
+      <div class="reveal liquid-glass rounded-[32px] p-2 sm:p-3 shadow-2xl">
+        <!-- Pencere Üst Çubuğu & Dinamik Eğitim Bandı -->
+        <div class="rounded-t-[24px] bg-white/[0.05] border-b border-white/15 px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-white/25"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-white/25"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-white/25"></span>
+            </div>
+            <div id="liveCoachBanner" class="flex items-center gap-2 text-xs text-slate-200">
+              <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+              </svg>
+              <span id="liveCoachText"><strong>Şu an Şirket Panelindesiniz:</strong> Tekliflerin okunma sayısını ve onaylanan ciroyu canlı izleyin.</span>
+            </div>
+          </div>
+
+          <!-- İç Uygulama Sekme Anahtarı -->
+          <div class="bg-black/30 p-1 rounded-full border border-white/15 flex items-center gap-1 self-start md:self-auto">
+            <button type="button" id="tabDashboardBtn" onclick="switchAppTab('dashboard')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-950 shadow">
+              1. Şirket Paneli
+            </button>
+            <button type="button" id="tabSellerBtn" onclick="switchAppTab('seller')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition text-slate-300 hover:text-white">
+              2. Teklif Editörü
+            </button>
+            <button type="button" id="tabClientBtn" onclick="switchAppTab('client')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition text-slate-300 hover:text-white inline-flex items-center gap-1.5">
+              <span>3. Müşteri Onayı</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- ÇALIŞAN UYGULAMA İÇERİĞİ (ŞEFFAF ARKAPLAN + BUZLU CAM KARTLAR)  -->
+        <!-- =============================================================== -->
+        <div class="rounded-b-[24px] bg-slate-900/25 text-slate-100 p-4 sm:p-7">
+
+          <!-- ------------------------------------------------------------- -->
+          <!-- SEKME 1: ŞİRKET YÖNETİM PANELİ                                -->
+          <!-- ------------------------------------------------------------- -->
+          <div id="viewDashboard" class="space-y-6">
+            <!-- Üst Bilgi & Yeni Teklif -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h3 id="dashCompanyTitle" class="text-lg sm:text-xl font-extrabold text-white">Atölye Kuzey Mimarlık</h3>
+                  <span id="dashPlanBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 border border-white/15 text-sky-200">
+                    Ücretsiz Deneme
+                  </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">Tüm teklif durumları, okunma sayıları ve zaman damgalı denetim izi.</p>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="openProModal()"
+                  class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-amber-200 transition">
+                  Pro Planı Test Et
+                </button>
+                <button type="button" onclick="createNewQuote()"
+                  class="liquid-pill-btn px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
+                  <span>Yeni Teklif Oluştur</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4 KPI Kartı -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div class="rounded-2xl bg-white/[0.11] backdrop-blur-xl border border-white/20 p-4">
+                <p class="text-[11px] font-semibold text-slate-200">Toplam Teklif Hacmi</p>
+                <p id="kpiTotalVolume" class="font-mono text-xl font-bold text-white mt-1.5">₺0,00</p>
+                <p id="kpiTotalCount" class="text-[11px] text-slate-300 mt-1">0 kayıt</p>
+              </div>
+              <div class="rounded-2xl bg-emerald-400/15 backdrop-blur-xl border border-emerald-300/35 p-4">
+                <p class="text-[11px] font-semibold text-emerald-200">Onaylanan Satışlar</p>
+                <p id="kpiApprovedVolume" class="font-mono text-xl font-bold text-emerald-100 mt-1.5">₺0,00</p>
+                <p id="kpiApprovedCount" class="text-[11px] text-emerald-200/90 mt-1">0 imzalı teklif</p>
+              </div>
+              <div class="rounded-2xl bg-white/[0.11] backdrop-blur-xl border border-white/20 p-4">
+                <p class="text-[11px] font-semibold text-slate-200">Kapanış Oranı</p>
+                <p id="kpiConversionRate" class="font-mono text-xl font-bold text-sky-200 mt-1.5">%0</p>
+                <p class="text-[11px] text-slate-300 mt-1">Onay / Gönderim</p>
+              </div>
+              <div class="rounded-2xl bg-amber-400/15 backdrop-blur-xl border border-amber-300/35 p-4">
+                <p class="text-[11px] font-semibold text-amber-100">Takip Bekleyen</p>
+                <p id="kpiPendingVolume" class="font-mono text-xl font-bold text-amber-50 mt-1.5">₺0,00</p>
+                <p id="kpiPendingCount" class="text-[11px] text-amber-100/90 mt-1">0 sıcak müşteri</p>
+              </div>
+            </div>
+
+            <!-- Sol: Teklif Tablosu + Sağ: Canlı Olay Geçmişi -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-8 rounded-2xl bg-white/[0.10] backdrop-blur-xl border border-white/20 overflow-hidden">
+                <!-- Filtreler -->
+                <div class="p-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1 overflow-x-auto">
+                    <button type="button" onclick="setDashFilter('all')" id="fBtn-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-950">Tümü</button>
+                    <button type="button" onclick="setDashFilter('approved')" id="fBtn-approved" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-white/10">Onaylanan</button>
+                    <button type="button" onclick="setDashFilter('viewed')" id="fBtn-viewed" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-white/10">Görüntülenen</button>
+                    <button type="button" onclick="setDashFilter('revision')" id="fBtn-revision" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-white/10">Revize</button>
+                  </div>
+                  <input type="text" id="dashSearchInput" oninput="renderDashboard()" placeholder="Müşteri veya #TKL ara..."
+                    class="rounded-xl bg-white/5 border border-white/15 px-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-300" />
+                </div>
+
+                <!-- Tablo -->
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-white/10 text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                        <th class="py-3 px-4">Teklif & Müşteri</th>
+                        <th class="py-3 px-3">Durum</th>
+                        <th class="py-3 px-3">Açılma</th>
+                        <th class="py-3 px-3 text-right">Tutar</th>
+                        <th class="py-3 px-4 text-right">Aksiyon</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashQuotesBody" class="divide-y divide-white/10 text-xs"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Canlı Denetim İzi -->
+              <div class="lg:col-span-4 rounded-2xl bg-white/[0.10] backdrop-blur-xl border border-white/20 p-4">
+                <div class="flex items-center justify-between pb-3 border-b border-white/15">
+                  <span class="text-xs font-bold text-white flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Canlı Olay Geçmişi
+                  </span>
+                  <button type="button" id="resetAuditBtn" onclick="filterAuditByQuote(null)" class="hidden text-[11px] text-sky-300 hover:underline">Tümü</button>
+                </div>
+                <div id="auditLogContainer" class="mt-3.5 space-y-3.5 max-h-[340px] overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ------------------------------------------------------------- -->
+          <!-- SEKME 2: TEKLİF OLUŞTURUCU (SATICI EDİTÖRÜ)                   -->
+          <!-- ------------------------------------------------------------- -->
+          <div id="viewSeller" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 space-y-5">
+              <!-- Temel Bilgiler -->
+              <div class="rounded-2xl bg-white/[0.10] backdrop-blur-xl border border-white/20 p-5 space-y-4">
+                <h4 class="text-sm font-bold text-white">1. Firma & Müşteri Bilgileri</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Sizin Firma Adınız</label>
+                    <input type="text" id="inSellerCompany" oninput="syncEditorInputs()"
+                      class="w-full rounded-xl bg-white/5 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-300" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Müşteri Adı / Ünvanı</label>
+                    <input type="text" id="inClientName" oninput="syncEditorInputs()"
+                      class="w-full rounded-xl bg-white/5 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-300" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Teklif No</label>
+                    <input type="text" id="inQuoteNumber" oninput="syncEditorInputs()"
+                      class="w-full rounded-xl bg-white/5 border border-white/15 px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-sky-300" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Geçerlilik Tarihi</label>
+                    <input type="date" id="inValidUntil" oninput="syncEditorInputs()"
+                      class="w-full rounded-xl bg-white/5 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-300" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kalemler -->
+              <div class="rounded-2xl bg-white/[0.10] backdrop-blur-xl border border-white/20 p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-bold text-white">2. Hizmet & Ürün Kalemleri</h4>
+                  <button type="button" onclick="addEditorItem()"
+                    class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white inline-flex items-center gap-1.5 transition">
+                    <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    <span>Satır Ekle</span>
+                  </button>
+                </div>
+                <div id="editorItemsList" class="space-y-3"></div>
+              </div>
+
+              <!-- Şartlar -->
+              <div class="rounded-2xl bg-white/[0.10] backdrop-blur-xl border border-white/20 p-5 space-y-3.5">
+                <h4 class="text-sm font-bold text-white">3. İskonto & Teslimat Koşulları</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">İskonto (%)</label>
+                    <input type="number" id="inDiscount" min="0" max="100" oninput="syncEditorInputs()"
+                      class="w-full rounded-xl bg-white/5 border border-white/15 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-300" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Ödeme & Teslimat</label>
+                    <input type="text" id="inPaymentTerms" oninput="syncEditorInputs()"
+                      class="w-full rounded-xl bg-white/5 border border-white/15 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-300" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sağ: Canlı Özet ve Link Üretici -->
+            <div class="lg:col-span-5 rounded-2xl bg-white/[0.13] backdrop-blur-xl border border-white/25 p-5 space-y-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono uppercase tracking-wider text-sky-300">Canlı Hesaplama</span>
+                <button type="button" onclick="toggleWatermarkMode()"
+                  class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-slate-200 hover:bg-white/15 transition">
+                  <span id="watermarkStatusLabel">Filigran Açık (Pro ile Kaldır)</span>
+                </button>
+              </div>
+
+              <div class="space-y-2 text-xs border-y border-white/10 py-4">
+                <div class="flex justify-between text-slate-300">
+                  <span>Ara Toplam</span>
+                  <span id="edSubtotal" class="font-mono font-semibold text-white">₺0,00</span>
+                </div>
+                <div id="edDiscountRow" class="flex justify-between text-emerald-300">
+                  <span id="edDiscountLabel">İskonto</span>
+                  <span id="edDiscount" class="font-mono font-semibold">-₺0,00</span>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                  <span>Toplam KDV</span>
+                  <span id="edVat" class="font-mono font-semibold text-white">₺0,00</span>
+                </div>
+                <div class="pt-3 border-t border-white/10 flex justify-between items-baseline">
+                  <span class="text-sm font-bold text-white">Genel Toplam</span>
+                  <span id="edGrandTotal" class="font-mono text-2xl font-extrabold text-sky-300">₺0,00</span>
+                </div>
+              </div>
+
+              <button type="button" onclick="publishAndOpenClient()"
+                class="liquid-pill-btn w-full py-3.5 px-5 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                </svg>
+                <span>Linki Üret & Müşteri Ekranını Aç</span>
+              </button>
+
+              <div class="rounded-xl bg-black/30 border border-white/10 p-3 flex items-center justify-between gap-2">
+                <span id="edShareUrl" class="font-mono text-xs text-slate-300 truncate">teklifonay.app/t/kzy-104</span>
+                <button type="button" onclick="copyShareUrl()"
+                  class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white shrink-0">
+                  Kopyala
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ------------------------------------------------------------- -->
+          <!-- SEKME 3: MÜŞTERİ ONAY EKRANI (CANLI BELGE & PARMAK İMZASI)    -->
+          <!-- ------------------------------------------------------------- -->
+          <div id="viewClient" class="hidden space-y-4">
+            <!-- Üst Teklif Seçici & Canlı İzleme Bildirimi -->
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.11] backdrop-blur-xl border border-white/20 px-4 py-2.5 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span id="clientLiveFeed" class="text-slate-100 font-medium">Müşteri linki görüntüledi • Okunma sayacı güncellendi</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="downloadQuotePDF()"
+                  class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition inline-flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                  </svg>
+                  <span>PDF İndir</span>
+                </button>
+                <select id="clientQuoteSelect" onchange="selectQuote(this.value, 'client')"
+                  class="rounded-lg bg-slate-900/80 border border-white/20 px-2.5 py-1 text-xs font-mono text-white focus:outline-none">
+                </select>
+              </div>
+            </div>
+
+            <!-- Müşterinin Gördüğü Temiz Resmi Belge Kartı -->
+            <div id="printableQuoteSheet" class="max-w-3xl mx-auto rounded-3xl bg-white text-slate-900 shadow-2xl overflow-hidden">
+              <!-- Onay / Revize Durum Şeridi -->
+              <div id="docStatusRibbon" class="hidden px-6 py-4 border-b flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p id="docRibbonTitle" class="text-xs font-extrabold uppercase tracking-wider"></p>
+                  <p id="docRibbonSub" class="text-xs mt-0.5"></p>
+                </div>
+                <button type="button" onclick="downloadQuotePDF()"
+                  class="no-print px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+                  Onaylı PDF İndir
+                </button>
+              </div>
+
+              <!-- Belge Başlığı -->
+              <div class="p-6 sm:p-8 border-b border-slate-100 flex flex-col sm:flex-row justify-between gap-4">
+                <div>
+                  <span id="docBadgeNum" class="inline-block px-2.5 py-1 rounded-full bg-slate-100 font-mono text-xs font-bold text-slate-700 mb-2">#TKL-104</span>
+                  <h3 id="docCompany" class="text-2xl font-extrabold text-slate-900 tracking-tight">Atölye Kuzey Mimarlık</h3>
+                  <p class="text-xs text-slate-500 mt-1">Sayın <strong id="docClient" class="text-slate-800">Ahmet Yılmaz</strong> için hazırlanmıştır.</p>
+                </div>
+                <div class="sm:text-right">
+                  <div class="inline-block rounded-2xl bg-slate-50 border border-slate-200 px-4 py-2.5">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Son Geçerlilik</p>
+                    <p id="docValidDate" class="text-xs font-bold text-slate-900 mt-0.5">15 Ocak 2027</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kalemler Tablosu -->
+              <div class="p-6 sm:p-8 space-y-6">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-slate-200 text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                        <th class="pb-2.5 pr-3">Hizmet / İş Kalemi</th>
+                        <th class="pb-2.5 px-2 text-center">Adet</th>
+                        <th class="pb-2.5 px-2 text-right">Birim</th>
+                        <th class="pb-2.5 px-2 text-right">KDV</th>
+                        <th class="pb-2.5 pl-2 text-right">Toplam</th>
+                      </tr>
+                    </thead>
+                    <tbody id="docItemsBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                  </table>
+                </div>
+
+                <!-- Alt Şartlar & Toplam -->
+                <div class="pt-5 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                  <div class="md:col-span-7 rounded-2xl bg-slate-50 p-4 border border-slate-200/70">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Ödeme & Teslimat Koşulu</p>
+                    <p id="docTerms" class="text-xs text-slate-700 leading-relaxed"></p>
+                  </div>
+                  <div class="md:col-span-5 rounded-2xl bg-slate-50 p-4 border border-slate-200/80 space-y-2 text-xs">
+                    <div class="flex justify-between text-slate-600">
+                      <span>Ara Toplam</span>
+                      <span id="docSub" class="font-mono font-semibold text-slate-900">₺0,00</span>
+                    </div>
+                    <div id="docDiscRow" class="flex justify-between text-emerald-700">
+                      <span id="docDiscLabel">İskonto</span>
+                      <span id="docDisc" class="font-mono font-semibold">-₺0,00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                      <span>KDV</span>
+                      <span id="docVat" class="font-mono font-semibold text-slate-900">₺0,00</span>
+                    </div>
+                    <div class="pt-2.5 border-t border-slate-200 flex justify-between items-baseline">
+                      <span class="font-bold text-slate-900">GENEL TOPLAM</span>
+                      <span id="docGrand" class="font-mono text-lg font-extrabold text-slate-900">₺0,00</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Dijital İmza Kanıt Kartı (Onaylandıktan sonra görünür) -->
+                <div id="docSignatureProof" class="hidden rounded-2xl border-2 border-emerald-500/30 bg-emerald-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Elektronik İmza & Zaman Damgası</p>
+                    <p class="text-xs text-slate-800">Onaylayan: <strong id="proofName"></strong></p>
+                    <p id="proofTime" class="text-[11px] text-slate-500"></p>
+                    <p id="proofCode" class="font-mono text-[10px] text-slate-400"></p>
+                  </div>
+                  <div class="bg-white border border-emerald-200 rounded-xl p-2 flex flex-col items-center">
+                    <img id="proofImg" alt="İmza" class="h-14 w-36 object-contain" />
+                    <span class="text-[9px] text-slate-400 mt-0.5">Doğrulanmış İmza</span>
+                  </div>
+                </div>
+
+                <!-- Revize Notu Kartı -->
+                <div id="docRevisionBox" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-4">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Müşteri Revize Talebi</p>
+                  <p id="docRevisionText" class="text-xs text-amber-950 font-medium mt-1"></p>
+                </div>
+
+                <!-- Müşteri Karar Butonları -->
+                <div id="docActionButtons" class="no-print pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <p class="text-xs text-slate-500">Teklifi incelediyseniz tek tıkla kararınızı iletin:</p>
+                  <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                    <button type="button" onclick="openRevisionModal()"
+                      class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+                      Revize İste
+                    </button>
+                    <button type="button" onclick="openApproveModal()"
+                      class="flex-[2] sm:flex-initial px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 transition">
+                      Teklifi Onayla & İmzala
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ücretsiz Plan Filigranı -->
+              <div id="docWatermark" class="bg-slate-50 border-t border-slate-200 px-6 py-2.5 flex items-center justify-between text-[11px] text-slate-500">
+                <span>Bu teklif <strong class="text-slate-700">TeklifOnay</strong> ile oluşturuldu.</span>
+                <button type="button" onclick="openProModal()" class="no-print font-semibold text-slate-800 underline">Filigranı Kaldır</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. NEDEN TEKLİFONAY? — 3 LIQUID GLASS KART (EMOJI YOK, SADE TASARIM)  -->
+  <!-- ===================================================================== -->
+  <section id="neden-biz" class="relative z-10 py-16 sm:py-24 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal text-center max-w-xl mx-auto mb-12">
+        <span class="text-xs font-mono uppercase tracking-widest text-sky-300">Sürtünmesiz Satış</span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mt-2">
+          Teklif Göndermek Yetmez, <span class="font-serif italic font-normal text-sky-200">Onay Almak</span> Gerekir.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Kart 1 -->
+        <div class="reveal liquid-glass rounded-[28px] p-7 group">
+          <div class="w-12 h-12 rounded-2xl glass-squircle flex items-center justify-center mb-6 group-hover:scale-105 transition">
+            <svg class="w-6 h-6 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-extrabold text-white">60 Saniyede Hazır</h3>
+          <p class="text-sm text-slate-300/85 mt-2 leading-relaxed">
+            KDV ve iskonto otomatik hesaplanır. Word veya Excel tablolarıyla vakit kaybetmezsiniz.
+          </p>
+        </div>
+
+        <!-- Kart 2 -->
+        <div class="reveal liquid-glass rounded-[28px] p-7 group">
+          <div class="w-12 h-12 rounded-2xl glass-squircle flex items-center justify-center mb-6 group-hover:scale-105 transition">
+            <svg class="w-6 h-6 text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-extrabold text-white">Canlı Okunma Takibi</h3>
+          <p class="text-sm text-slate-300/85 mt-2 leading-relaxed">
+            Müşteri linki açtığı an panelinizde görün. Tam sıcak anında arayarak satışı kapatın.
+          </p>
+        </div>
+
+        <!-- Kart 3 -->
+        <div class="reveal liquid-glass rounded-[28px] p-7 group">
+          <div class="w-12 h-12 rounded-2xl glass-squircle flex items-center justify-center mb-6 group-hover:scale-105 transition">
+            <svg class="w-6 h-6 text-emerald-300" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-extrabold text-white">Telefondan Parmak İmza</h3>
+          <p class="text-sm text-slate-300/85 mt-2 leading-relaxed">
+            Çıktı veya tarayıcı gerekmez. İmza atıldığı an fiyatlar kilitlenir ve resmi PDF oluşur.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5. FİYATLANDIRMA — LIQUID GLASS PLANLAR                               -->
+  <!-- ===================================================================== -->
+  <section id="paketler" class="relative z-10 py-14 sm:py-20 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto">
+      <div class="reveal text-center mb-12">
+        <span class="text-xs font-mono uppercase tracking-widest text-sky-300">Şeffaf Fiyat</span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mt-2">
+          Ücretsiz Başla, <span class="font-serif italic font-normal text-sky-200">Büyüdükçe Geç</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <!-- Deneme -->
+        <div class="reveal liquid-glass rounded-[30px] p-7 sm:p-8 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Başlangıç</span>
+            <div class="mt-3 flex items-baseline gap-1.5">
+              <span class="font-mono text-4xl font-extrabold text-white">₺0</span>
+              <span class="text-xs text-slate-400">/ süresiz</span>
+            </div>
+            <ul class="mt-6 space-y-3 text-xs sm:text-sm text-slate-300">
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span>İlk teklif linki ücretsiz</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span>Dijital imza ve PDF çıktısı</span>
+              </li>
+              <li class="flex items-center gap-2.5 text-slate-500">
+                <span class="w-4 text-center">•</span>
+                <span>Alt kısımda TeklifOnay filigranı</span>
+              </li>
+            </ul>
+          </div>
+          <a href="#canli-sistem" class="mt-8 block text-center py-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white transition">
+            Ücretsiz Denemeyi Aç
+          </a>
+        </div>
+
+        <!-- Kurumsal Pro -->
+        <div class="reveal liquid-glass rounded-[30px] p-7 sm:p-8 flex flex-col justify-between border-sky-300/40">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-sky-300">Kurumsal PRO</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-300/20 border border-sky-300/30 text-[10px] font-bold text-sky-200">Önerilen</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-1.5">
+              <span class="font-mono text-4xl font-extrabold text-white">₺449</span>
+              <span class="text-xs text-slate-300">/ ay</span>
+            </div>
+            <ul class="mt-6 space-y-3 text-xs sm:text-sm text-slate-200">
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span>Sınırsız teklif linki & müşteri</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span>Filigran kaldırma & marka görünümü</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span>Anlık okunma ve onay bildirimleri</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                <span>Tam satış paneli & zaman damgalı denetim izi</span>
+              </li>
+            </ul>
+          </div>
+          <button type="button" onclick="openProModal()" class="liquid-pill-btn mt-8 w-full py-3.5 rounded-full text-xs font-extrabold">
+            Canlı Demoda Pro'yu Aktifleştir
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Alt Bilgi -->
+  <footer class="relative z-10 border-t border-white/10 py-8 text-center text-xs text-slate-500">
+    <p><strong class="text-slate-300">TeklifOnay</strong> • Akıllı B2B Teklif & Dijital Onay Platformu</p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- BİLDİRİM TOAST (LIQUID GLASS)                                         -->
+  <!-- ===================================================================== -->
+  <div id="toastBox" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="liquid-glass rounded-2xl px-4 py-3.5 flex items-start gap-3">
+      <svg class="w-5 h-5 text-emerald-300 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <div>
+        <p id="toastHead" class="text-xs font-bold text-white">Başarılı</p>
+        <p id="toastBody" class="text-[11px] text-slate-300 mt-0.5"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: MÜŞTERİ DİJİTAL İMZA & ONAY                                  -->
+  <!-- ===================================================================== -->
+  <div id="approveModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Teklifi Onayla</h3>
+        <button type="button" onclick="closeModal('approveModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Onaylayan Ad-Soyad *</label>
+        <input type="text" id="signerNameInput" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-slate-900" />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-bold text-slate-700">Dijital İmzanız *</label>
+          <button type="button" onclick="clearSigCanvas()" class="text-xs font-semibold text-slate-500 underline">Temizle</button>
+        </div>
+        <div class="border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 relative overflow-hidden">
+          <canvas id="signatureCanvas" class="w-full h-36 block cursor-crosshair"></canvas>
+          <span id="sigPlaceholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+            Parmağınızla veya fareyle buraya imza atın
+          </span>
+        </div>
+      </div>
+
+      <p id="approveErr" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-lg"></p>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeModal('approveModal')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Vazgeç</button>
+        <button type="button" onclick="confirmApproval()" class="flex-[2] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Onayı Tamamla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: REVİZE TALEBİ                                                -->
+  <!-- ===================================================================== -->
+  <div id="revisionModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Revize Talebi Gönder</h3>
+        <button type="button" onclick="closeModal('revisionModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <textarea id="revNoteInput" rows="3" placeholder="Örn: Teslim tarihini 3 gün öne çekebilir miyiz?"
+        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-900"></textarea>
+      <div class="flex gap-2.5">
+        <button type="button" onclick="closeModal('revisionModal')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">İptal</button>
+        <button type="button" onclick="confirmRevision()" class="flex-[2] py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Satıcıya İlet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: PRO PLAN PAYWALL DEMO                                        -->
+  <!-- ===================================================================== -->
+  <div id="proModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-6 sm:p-7 text-white space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full bg-sky-300/20 border border-sky-300/30 text-[11px] font-bold text-sky-200">TeklifOnay PRO</span>
+        <button type="button" onclick="closeModal('proModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <h3 class="text-xl font-extrabold">Markanızla Profesyonel Teklifler</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Demo ortamında tek tıkla Pro aboneliği aktifleştirerek alt filigranı kaldırabilir ve sınırsız teklif özelliğini test edebilirsiniz.
+      </p>
+      <button type="button" onclick="enableProDemo()" class="liquid-pill-btn w-full py-3.5 rounded-full text-xs font-extrabold">
+        Demo Olarak Pro'yu Aktifleştir (₺449/ay)
+      </button>
+    </div>
+  </div>
+
+  <!-- Yazdırma / PDF Oluşturma İçin Temiz Kök Bağlantı Noktası -->
+  <div id="printMount" class="hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT — LIQUID GLASS ETKİLEŞİMİ & ÇALIŞAN SAAS PROTOTİP MOTORU   -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. İmleci takip eden Liquid Glass ışık kırılması
+    document.querySelectorAll('.liquid-glass').forEach((panel) => {
+      panel.addEventListener('mousemove', (e) => {
+        const rect = panel.getBoundingClientRect();
+        panel.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        panel.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // Kaydırma animasyonu
+    const revealObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add('active');
+        });
+      },
+      { threshold: 0.08 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
+
+    // 2. Çalışan Uygulama Verisi (State)
+    const futureDate = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+
+    const state = {
+      activeTab: 'dashboard',
+      activeQuoteId: 'q-104',
+      dashFilter: 'all',
+      auditFilterId: null,
+      isPro: false,
+      quotes: [
+        {
+          id: 'q-104',
+          sellerCompany: 'Atölye Kuzey Mimarlık',
+          clientName: 'Ahmet Yılmaz (Vadi Konakları)',
+          quoteNumber: '#TKL-104',
+          validUntil: futureDate,
+          discountPercent: 5,
+          paymentTerms: '%50 iş başlangıcında peşin, %50 teslimatta. Tahmini teslim: 14 iş günü.',
+          slug: 'kzy-104',
+          status: 'viewed',
+          viewCount: 3,
+          lastViewed: 'Bugün 13:42',
+          approval: null,
+          revision: null,
+          items: [
+            { id: 1, desc: 'Mutfak & Salon 3D İç Mimari Projelendirme', qty: 1, price: 18500, vat: 20 },
+            { id: 2, desc: 'Özel Ölçü Lake Mutfak Dolabı İmalat & Montaj', qty: 1, price: 46000, vat: 20 },
+            { id: 3, desc: 'Aydınlatma Armatürleri ve Uygulama', qty: 4, price: 2250, vat: 10 },
+          ],
+        },
+        {
+          id: 'q-103',
+          sellerCompany: 'Atölye Kuzey Mimarlık',
+          clientName: 'Selin Kaya — Moda Butik',
+          quoteNumber: '#TKL-103',
+          validUntil: '2027-01-20',
+          discountPercent: 0,
+          paymentTerms: '%60 sipariş onayı, %40 mağaza teslimi.',
+          slug: 'kzy-103',
+          status: 'approved',
+          viewCount: 5,
+          lastViewed: 'Dün 17:15',
+          approval: {
+            signer: 'Selin Kaya',
+            time: '29.12.2026 17:18',
+            code: 'TR-98K2M1',
+            sigUrl: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="56"><path d="M18 40 C 36 12, 54 48, 76 24 C 92 14, 112 42, 142 20" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>'),
+          },
+          revision: null,
+          items: [
+            { id: 1, desc: 'Mağaza Teşhir Ünitesi ve Kasa Bankosu', qty: 1, price: 54000, vat: 20 },
+            { id: 2, desc: 'Giyinme Kabini Ayna ve Aydınlatma', qty: 2, price: 8500, vat: 20 },
+          ],
+        },
+        {
+          id: 'q-102',
+          sellerCompany: 'Atölye Kuzey Mimarlık',
+          clientName: 'Mert Demir — Nova Klinik',
+          quoteNumber: '#TKL-102',
+          validUntil: '2027-01-12',
+          discountPercent: 8,
+          paymentTerms: 'Sözleşmede %50, montaj bitiminde %50.',
+          slug: 'kzy-102',
+          status: 'revision',
+          viewCount: 4,
+          lastViewed: 'Bugün 11:05',
+          approval: null,
+          revision: {
+            note: 'Bekleme salonu koltuk adedini 8 yapıp teslimi 10 güne çekebilir miyiz?',
+            time: '30.12.2026 11:08',
+          },
+          items: [
+            { id: 1, desc: 'Klinik Karşılama Bankosu ve Duvar Paneli', qty: 1, price: 38000, vat: 20 },
+            { id: 2, desc: 'Bekleme Salonu Özel Oturma Grubu', qty: 6, price: 4200, vat: 10 },
+          ],
+        },
+      ],
+      logs: [
+        { qId: 'q-104', qNum: '#TKL-104', type: 'viewed', title: 'Müşteri teklifi görüntüledi', detail: 'Ahmet Yılmaz linki açtı (3. görüntüleme)', time: 'Bugün 13:42' },
+        { qId: 'q-102', qNum: '#TKL-102', type: 'revision', title: 'Revize talebi iletildi', detail: 'Mert Demir: "Koltuk adedini 8 yapabilir miyiz?"', time: 'Bugün 11:08' },
+        { qId: 'q-103', qNum: '#TKL-103', type: 'approved', title: 'Dijital imzayla onaylandı', detail: 'Selin Kaya tarafından ₺85.200,00 onaylandı', time: 'Dün 17:18' },
+      ],
+    };
+
+    const coachMessages = {
+      dashboard: '<strong>Şu an Şirket Panelindesiniz:</strong> Onaylanan ciroyu, tekliflerin kaç kez açıldığını ve canlı olay geçmişini izleyin.',
+      seller: '<strong>Teklif Editörü:</strong> Kalemleri düzenleyin veya yeni satır ekleyin; ardından <em>"Linki Üret & Müşteri Ekranını Aç"</em> butonuna basın.',
+      client: '<strong>Müşteri Görünümü:</strong> Müşteriniz WhatsApp linkine tıkladığında bu ekranı görür. Alttan imza atıp onaylamayı deneyin.',
+    };
+
+    function getActiveQuote() {
+      return state.quotes.find((q) => q.id === state.activeQuoteId) || state.quotes[0];
+    }
+
+    function fmtTRY(n) {
+      return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(n || 0);
+    }
+
+    function fmtDateTR(iso) {
+      if (!iso) return '-';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).toLocaleDateString('tr-TR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function calcQuote(q) {
+      let sub = 0;
+      q.items.forEach((it) => { sub += (Number(it.qty) || 0) * (Number(it.price) || 0); });
+      const discRatio = Math.min(Math.max(Number(q.discountPercent) || 0, 0), 100) / 100;
+      const disc = sub * discRatio;
+      let vat = 0;
+      q.items.forEach((it) => {
+        const line = (Number(it.qty) || 0) * (Number(it.price) || 0) * (1 - discRatio);
+        vat += line * ((Number(it.vat) || 0) / 100);
+      });
+      return { sub, disc, vat, grand: sub - disc + vat };
+    }
+
+    function addLog(q, type, title, detail) {
+      const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      state.logs.unshift({ qId: q.id, qNum: q.quoteNumber, type, title, detail, time: `Bugün ${t}` });
+    }
+
+    // 3. Sekme & Rehber Geçişleri
+    function guidedJump(tab) {
+      document.getElementById('canli-sistem').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      switchAppTab(tab);
+    }
+
+    function switchAppTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('liveCoachText').innerHTML = coachMessages[tab];
+
+      const views = { dashboard: 'viewDashboard', seller: 'viewSeller', client: 'viewClient' };
+      const tabs = { dashboard: 'tabDashboardBtn', seller: 'tabSellerBtn', client: 'tabClientBtn' };
+
+      Object.keys(views).forEach((k) => {
+        document.getElementById(views[k]).classList.toggle('hidden', k !== tab);
+        const btn = document.getElementById(tabs[k]);
+        if (k === tab) {
+          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-950 shadow inline-flex items-center gap-1.5';
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition text-slate-300 hover:text-white inline-flex items-center gap-1.5';
+        }
+      });
+
+      if (tab === 'dashboard') {
+        renderDashboard();
+      } else if (tab === 'seller') {
+        loadEditorFromQuote();
+      } else if (tab === 'client') {
+        const q = getActiveQuote();
+        q.viewCount = (q.viewCount || 0) + 1;
+        const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        q.lastViewed = `Bugün ${t}`;
+        if (q.status === 'pending') q.status = 'viewed';
+        addLog(q, 'viewed', 'Müşteri teklifi görüntüledi', `${q.clientName} linki açtı (${q.viewCount}. görüntüleme)`);
+        renderClientView();
+      }
+    }
+
+    function selectQuote(id, tab) {
+      state.activeQuoteId = id;
+      switchAppTab(tab);
+    }
+
+    // 4. Şirket Paneli Render
+    function setDashFilter(f) {
+      state.dashFilter = f;
+      ['all', 'approved', 'viewed', 'revision'].forEach((k) => {
+        const b = document.getElementById(`fBtn-${k}`);
+        b.className = k === f
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-950'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-white/10';
+      });
+      renderDashboard();
+    }
+
+    function filterAuditByQuote(qId) {
+      state.auditFilterId = qId;
+      renderAuditLogs();
+    }
+
+    function statusPill(st) {
+      if (st === 'approved') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Onaylandı</span>';
+      if (st === 'revision') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30">Revize İstendi</span>';
+      if (st === 'viewed') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30">Görüntülendi</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-slate-300">Gönderildi</span>';
+    }
+
+    function renderDashboard() {
+      let tot = 0, app = 0, appCnt = 0, pend = 0, pendCnt = 0;
+      state.quotes.forEach((q) => {
+        const { grand } = calcQuote(q);
+        tot += grand;
+        if (q.status === 'approved') { app += grand; appCnt++; }
+        else { pend += grand; pendCnt++; }
+      });
+
+      document.getElementById('dashCompanyTitle').textContent = getActiveQuote().sellerCompany;
+      document.getElementById('dashPlanBadge').textContent = state.isPro ? 'PRO Plan Aktif • Sınırsız' : `Ücretsiz Deneme (${state.quotes.length} Teklif)`;
+      document.getElementById('kpiTotalVolume').textContent = fmtTRY(tot);
+      document.getElementById('kpiTotalCount').textContent = `${state.quotes.length} teklif kaydı`;
+      document.getElementById('kpiApprovedVolume').textContent = fmtTRY(app);
+      document.getElementById('kpiApprovedCount').textContent = `${appCnt} imzalı teklif`;
+      document.getElementById('kpiConversionRate').textContent = `%${state.quotes.length ? Math.round((appCnt / state.quotes.length) * 100) : 0}`;
+      document.getElementById('kpiPendingVolume').textContent = fmtTRY(pend);
+      document.getElementById('kpiPendingCount').textContent = `${pendCnt} açık teklif`;
+
+      const query = (document.getElementById('dashSearchInput')?.value || '').toLowerCase();
+      const rows = state.quotes.filter((q) => {
+        const mF = state.dashFilter === 'all' || q.status === state.dashFilter;
+        const mQ = !query || q.clientName.toLowerCase().includes(query) || q.quoteNumber.toLowerCase().includes(query);
+        return mF && mQ;
+      });
+
+      const tbody = document.getElementById('dashQuotesBody');
+      tbody.innerHTML = rows.map((q) => {
+        const { grand } = calcQuote(q);
+        return `
+          <tr class="hover:bg-white/[0.04] transition">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[11px] text-slate-400">${esc(q.quoteNumber)}</span>
+                <button type="button" onclick="filterAuditByQuote('${q.id}')" class="font-bold text-white hover:text-sky-300 text-left">
+                  ${esc(q.clientName)}
+                </button>
+              </div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">${statusPill(q.status)}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-slate-300">${q.viewCount} kez <span class="text-slate-500">(${esc(q.lastViewed)})</span></td>
+            <td class="py-3 px-3 text-right font-mono font-bold text-white whitespace-nowrap">${fmtTRY(grand)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="selectQuote('${q.id}', 'client')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-bold transition">Linki Aç</button>
+              <button type="button" onclick="selectQuote('${q.id}', 'seller')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-semibold transition">Düzenle</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderAuditLogs();
+    }
+
+    function renderAuditLogs() {
+      const box = document.getElementById('auditLogContainer');
+      const resetBtn = document.getElementById('resetAuditBtn');
+      let items = state.logs;
+      if (state.auditFilterId) {
+        items = items.filter((l) => l.qId === state.auditFilterId);
+        resetBtn.classList.remove('hidden');
+      } else {
+        resetBtn.classList.add('hidden');
+      }
+
+      const dotColor = { approved: 'bg-emerald-400', revision: 'bg-amber-400', viewed: 'bg-sky-400', created: 'bg-slate-400' };
+      box.innerHTML = items.map((l) => `
+        <div class="pl-4 border-l border-white/15 relative">
+          <span class="w-2 h-2 rounded-full ${dotColor[l.type] || 'bg-slate-400'} absolute -left-[4.5px] top-1.5"></span>
+          <div class="flex justify-between text-[10px] font-mono text-slate-400">
+            <span>${esc(l.qNum)}</span>
+            <span>${esc(l.time)}</span>
+          </div>
+          <p class="text-xs font-bold text-white mt-0.5">${esc(l.title)}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${esc(l.detail)}</p>
+        </div>
+      `).join('');
+    }
+
+    // 5. Satıcı Editörü
+    function loadEditorFromQuote() {
+      const q = getActiveQuote();
+      document.getElementById('inSellerCompany').value = q.sellerCompany;
+      document.getElementById('inClientName').value = q.clientName;
+      document.getElementById('inQuoteNumber').value = q.quoteNumber;
+      document.getElementById('inValidUntil').value = q.validUntil;
+      document.getElementById('inDiscount').value = q.discountPercent;
+      document.getElementById('inPaymentTerms').value = q.paymentTerms;
+      renderEditorItems();
+      updateEditorSummary();
+    }
+
+    function renderEditorItems() {
+      const q = getActiveQuote();
+      const wrap = document.getElementById('editorItemsList');
+      wrap.innerHTML = q.items.map((it, idx) => `
+        <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs text-slate-500">#${idx + 1}</span>
+            <input type="text" value="${esc(it.desc)}" oninput="editItem(${it.id}, 'desc', this.value)"
+              class="flex-1 rounded-lg bg-white/5 border border-white/15 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-300" />
+            ${q.items.length > 1 ? `<button type="button" onclick="delItem(${it.id})" class="p-1.5 text-slate-400 hover:text-rose-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>` : ''}
+          </div>
+          <div class="grid grid-cols-3 gap-2 pl-6">
+            <div>
+              <span class="block text-[10px] text-slate-400 mb-0.5">Adet</span>
+              <input type="number" min="1" value="${it.qty}" oninput="editItem(${it.id}, 'qty', this.value)"
+                class="w-full rounded-lg bg-white/5 border border-white/15 px-2.5 py-1 text-xs text-white" />
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 mb-0.5">Birim Fiyat (₺)</span>
+              <input type="number" min="0" step="50" value="${it.price}" oninput="editItem(${it.id}, 'price', this.value)"
+                class="w-full rounded-lg bg-white/5 border border-white/15 px-2.5 py-1 text-xs font-mono text-white" />
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-400 mb-0.5">KDV</span>
+              <select onchange="editItem(${it.id}, 'vat', this.value)" class="w-full rounded-lg bg-slate-900 border border-white/15 px-2 py-1 text-xs text-white">
+                <option value="0" ${Number(it.vat) === 0 ? 'selected' : ''}>%0</option>
+                <option value="10" ${Number(it.vat) === 10 ? 'selected' : ''}>%10</option>
+                <option value="20" ${Number(it.vat) === 20 ? 'selected' : ''}>%20</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addEditorItem() {
+      const q = getActiveQuote();
+      const nextId = q.items.length ? Math.max(...q.items.map((i) => i.id)) + 1 : 1;
+      q.items.push({ id: nextId, desc: 'Ek Uygulama ve Danışmanlık Hizmeti', qty: 1, price: 6500, vat: 20 });
+      renderEditorItems();
+      updateEditorSummary();
+    }
+
+    function delItem(id) {
+      const q = getActiveQuote();
+      if (q.items.length <= 1) return;
+      q.items = q.items.filter((i) => i.id !== id);
+      renderEditorItems();
+      updateEditorSummary();
+    }
+
+    function editItem(id, field, val) {
+      const q = getActiveQuote();
+      const it = q.items.find((i) => i.id === id);
+      if (!it) return;
+      it[field] = field === 'desc' ? val : Number(val) || 0;
+      updateEditorSummary();
+    }
+
+    function syncEditorInputs() {
+      const q = getActiveQuote();
+      q.sellerCompany = document.getElementById('inSellerCompany').value || 'Firma Adı';
+      q.clientName = document.getElementById('inClientName').value || 'Müşteri';
+      q.quoteNumber = document.getElementById('inQuoteNumber').value || '#TKL-105';
+      q.validUntil = document.getElementById('inValidUntil').value;
+      q.discountPercent = Number(document.getElementById('inDiscount').value) || 0;
+      q.paymentTerms = document.getElementById('inPaymentTerms').value;
+      updateEditorSummary();
+    }
+
+    function updateEditorSummary() {
+      const q = getActiveQuote();
+      const { sub, disc, vat, grand } = calcQuote(q);
+      document.getElementById('edSubtotal').textContent = fmtTRY(sub);
+      document.getElementById('edVat').textContent = fmtTRY(vat);
+      document.getElementById('edGrandTotal').textContent = fmtTRY(grand);
+
+      const dRow = document.getElementById('edDiscountRow');
+      if (q.discountPercent > 0) {
+        dRow.classList.remove('hidden');
+        document.getElementById('edDiscountLabel').textContent = `İskonto (%${q.discountPercent})`;
+        document.getElementById('edDiscount').textContent = `-${fmtTRY(disc)}`;
+      } else {
+        dRow.classList.add('hidden');
+      }
+
+      document.getElementById('edShareUrl').textContent = `teklifonay.app/t/${q.slug}`;
+      document.getElementById('watermarkStatusLabel').textContent = state.isPro ? 'PRO Aktif • Filigran Kaldırıldı' : 'Filigran Açık (Pro ile Kaldır)';
+    }
+
+    function createNewQuote() {
+      const num = 101 + state.quotes.length;
+      const newQ = {
+        id: 'q-' + Date.now(),
+        sellerCompany: getActiveQuote().sellerCompany,
+        clientName: 'Yeni Kurumsal Müşteri',
+        quoteNumber: `#TKL-${num}`,
+        validUntil: futureDate,
+        discountPercent: 0,
+        paymentTerms: '%50 peşin, %50 teslimatta.',
+        slug: `kzy-${num}`,
+        status: 'pending',
+        viewCount: 0,
+        lastViewed: 'Açılmadı',
+        approval: null,
+        revision: null,
+        items: [{ id: 1, desc: 'Özel Tasarım & Anahtar Teslim Kurulum', qty: 1, price: 24000, vat: 20 }],
+      };
+      state.quotes.unshift(newQ);
+      state.activeQuoteId = newQ.id;
+      addLog(newQ, 'created', 'Yeni teklif taslağı oluşturuldu', `${newQ.quoteNumber} düzenlemeye açıldı`);
+      switchAppTab('seller');
+      showToast('Yeni Teklif Hazır', `${newQ.quoteNumber} editörde açıldı.`);
+    }
+
+    function publishAndOpenClient() {
+      const q = getActiveQuote();
+      const rand = Math.random().toString(36).substring(2, 6);
+      q.slug = `${q.quoteNumber.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}-${rand}`;
+      addLog(q, 'created', 'Teklif linki üretildi', `teklifonay.app/t/${q.slug} paylaşıma açıldı`);
+      copyShareUrl(false);
+      showToast('Link Üretildi', `teklifonay.app/t/${q.slug} panoya kopyalandı.`);
+      switchAppTab('client');
+    }
+
+    function copyShareUrl(notify = true) {
+      const url = `https://teklifonay.app/t/${getActiveQuote().slug}`;
+      const inp = document.createElement('input');
+      inp.value = url;
+      document.body.appendChild(inp);
+      inp.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(inp);
+      if (notify) showToast('Link Kopyalandı', `${url} paylaşıma hazır.`);
+    }
+
+    // 6. Müşteri Onay Ekranı Render
+    function renderClientView() {
+      const q = getActiveQuote();
+      const { sub, disc, vat, grand } = calcQuote(q);
+
+      const sel = document.getElementById('clientQuoteSelect');
+      sel.innerHTML = state.quotes.map((item) =>
+        `<option value="${item.id}" ${item.id === q.id ? 'selected' : ''}>${esc(item.quoteNumber)} — ${esc(item.clientName)}</option>`
+      ).join('');
+
+      document.getElementById('clientLiveFeed').textContent = `${q.clientName} teklifi görüntüledi • Toplam ${q.viewCount} açılma`;
+      document.getElementById('docBadgeNum').textContent = q.quoteNumber;
+      document.getElementById('docCompany').textContent = q.sellerCompany;
+      document.getElementById('docClient').textContent = q.clientName;
+      document.getElementById('docValidDate').textContent = fmtDateTR(q.validUntil);
+      document.getElementById('docTerms').textContent = q.paymentTerms;
+
+      document.getElementById('docItemsBody').innerHTML = q.items.map((it) => `
+        <tr>
+          <td class="py-3 pr-3 font-medium text-slate-900">${esc(it.desc)}</td>
+          <td class="py-3 px-2 text-center text-slate-600">${it.qty}</td>
+          <td class="py-3 px-2 text-right font-mono text-slate-600 whitespace-nowrap">${fmtTRY(it.price)}</td>
+          <td class="py-3 px-2 text-right text-slate-500">%${it.vat}</td>
+          <td class="py-3 pl-2 text-right font-mono font-bold text-slate-900 whitespace-nowrap">${fmtTRY(it.qty * it.price)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('docSub').textContent = fmtTRY(sub);
+      document.getElementById('docVat').textContent = fmtTRY(vat);
+      document.getElementById('docGrand').textContent = fmtTRY(grand);
+
+      const dRow = document.getElementById('docDiscRow');
+      if (q.discountPercent > 0) {
+        dRow.classList.remove('hidden');
+        document.getElementById('docDiscLabel').textContent = `İskonto (%${q.discountPercent})`;
+        document.getElementById('docDisc').textContent = `-${fmtTRY(disc)}`;
+      } else {
+        dRow.classList.add('hidden');
+      }
+
+      document.getElementById('docWatermark').classList.toggle('hidden', state.isPro);
+
+      // Durum şeritleri
+      const ribbon = document.getElementById('docStatusRibbon');
+      const sigProof = document.getElementById('docSignatureProof');
+      const revBox = document.getElementById('docRevisionBox');
+      const actionBtns = document.getElementById('docActionButtons');
+
+      ribbon.classList.add('hidden');
+      sigProof.classList.add('hidden');
+      revBox.classList.add('hidden');
+      actionBtns.classList.remove('hidden');
+
+      if (q.status === 'approved' && q.approval) {
+        actionBtns.classList.add('hidden');
+        ribbon.classList.remove('hidden');
+        ribbon.className = 'px-6 py-4 border-b border-emerald-200 bg-emerald-50 text-emerald-900 flex flex-wrap items-center justify-between gap-3';
+        document.getElementById('docRibbonTitle').textContent = 'ONAYLANDI • FİYATLAR KİLİTLENDİ';
+        document.getElementById('docRibbonSub').textContent = `${q.approval.signer} tarafından ${q.approval.time} tarihinde imzalandı.`;
+
+        sigProof.classList.remove('hidden');
+        document.getElementById('proofName').textContent = q.approval.signer;
+        document.getElementById('proofTime').textContent = `Zaman Damgası: ${q.approval.time}`;
+        document.getElementById('proofCode').textContent = `Doğrulama Kodu: ${q.approval.code}`;
+        document.getElementById('proofImg').src = q.approval.sigUrl;
+      } else if (q.status === 'revision' && q.revision) {
+        ribbon.classList.remove('hidden');
+        ribbon.className = 'px-6 py-4 border-b border-amber-200 bg-amber-50 text-amber-950 flex flex-wrap items-center justify-between gap-3';
+        document.getElementById('docRibbonTitle').textContent = 'REVİZE TALEBİ İLETİLDİ';
+        document.getElementById('docRibbonSub').textContent = 'Notunuz satıcıya iletildi; dilerseniz yine de onaylayabilirsiniz.';
+
+        revBox.classList.remove('hidden');
+        document.getElementById('docRevisionText').textContent = `"${q.revision.note}" (${q.revision.time})`;
+      }
+    }
+
+    // 7. Dijital İmza Kanvası & Modallar
+    let drawing = false, signed = false, ctx = null;
+
+    function initSigPad() {
+      const c = document.getElementById('signatureCanvas');
+      const r = c.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      c.width = (r.width || 360) * dpr;
+      c.height = (r.height || 144) * dpr;
+      ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0f172a';
+    }
+
+    function clearSigCanvas() {
+      const c = document.getElementById('signatureCanvas');
+      if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+      signed = false;
+      document.getElementById('sigPlaceholder').classList.remove('hidden');
+    }
+
+    (function bindSignaturePad() {
+      const c = document.getElementById('signatureCanvas');
+      const pos = (e) => {
+        const r = c.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - r.left, y: cy - r.top };
+      };
+      const start = (e) => {
+        e.preventDefault();
+        drawing = true;
+        signed = true;
+        document.getElementById('sigPlaceholder').classList.add('hidden');
+        const p = pos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = pos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => { drawing = false; };
+
+      c.addEventListener('mousedown', start);
+      c.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      c.addEventListener('touchstart', start, { passive: false });
+      c.addEventListener('touchmove', move, { passive: false });
+      c.addEventListener('touchend', end);
+    })();
+
+    function openApproveModal() {
+      document.getElementById('signerNameInput').value = getActiveQuote().clientName;
+      document.getElementById('approveErr').classList.add('hidden');
+      document.getElementById('approveModal').classList.remove('hidden');
+      setTimeout(() => { initSigPad(); clearSigCanvas(); }, 25);
+    }
+
+    function confirmApproval() {
+      const signer = document.getElementById('signerNameInput').value.trim();
+      const err = document.getElementById('approveErr');
+      if (!signer) { err.textContent = 'Lütfen ad-soyad girin.'; err.classList.remove('hidden'); return; }
+      if (!signed) { err.textContent = 'Lütfen kutuya imza çizin.'; err.classList.remove('hidden'); return; }
+
+      const q = getActiveQuote();
+      const now = new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      q.status = 'approved';
+      q.approval = {
+        signer,
+        time: now,
+        code: `TR-${Date.now().toString(36).toUpperCase()}`,
+        sigUrl: document.getElementById('signatureCanvas').toDataURL('image/png'),
+      };
+      addLog(q, 'approved', 'Teklif dijital imzayla onaylandı', `${signer} tarafından ${fmtTRY(calcQuote(q).grand)} onaylandı`);
+      closeModal('approveModal');
+      renderClientView();
+      renderDashboard();
+      showToast('Teklif Onaylandı', 'İmza ve zaman damgası belgelendi.');
+    }
+
+    function openRevisionModal() {
+      document.getElementById('revNoteInput').value = '';
+      document.getElementById('revisionModal').classList.remove('hidden');
+    }
+
+    function confirmRevision() {
+      const note = document.getElementById('revNoteInput').value.trim();
+      if (!note) return;
+      const q = getActiveQuote();
+      const now = new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      q.status = 'revision';
+      q.revision = { note, time: now };
+      addLog(q, 'revision', 'Revize talebi gönderildi', `"${note}"`);
+      closeModal('revisionModal');
+      renderClientView();
+      renderDashboard();
+      showToast('Revize İletildi', 'Notunuz şirket paneline düştü.');
+    }
+
+    function toggleWatermarkMode() {
+      if (!state.isPro) openProModal();
+      else {
+        state.isPro = false;
+        updateEditorSummary();
+        renderClientView();
+        renderDashboard();
+        showToast('Ücretsiz Moda Dönüldü', 'Alt filigran tekrar gösteriliyor.');
+      }
+    }
+
+    function openProModal() {
+      document.getElementById('proModal').classList.remove('hidden');
+    }
+
+    function enableProDemo() {
+      state.isPro = true;
+      closeModal('proModal');
+      updateEditorSummary();
+      renderClientView();
+      renderDashboard();
+      showToast('PRO Plan Aktif', 'Filigran kaldırıldı ve tüm özellikler açıldı.');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(head, body) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastHead').textContent = head;
+      document.getElementById('toastBody').textContent = body;
+      box.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => box.classList.add('translate-y-24', 'opacity-0'), 3400);
+    }
+
+    // Boş sayfa sorununu çözen A4 PDF yazdırma / dışa aktarma motoru
+    function downloadQuotePDF() {
+      const sourceSheet = document.getElementById('printableQuoteSheet');
+      const printMount = document.getElementById('printMount');
+      if (!sourceSheet || !printMount) return;
+
+      printMount.innerHTML = '';
+      const clonedSheet = sourceSheet.cloneNode(true);
+      clonedSheet.querySelectorAll('.no-print').forEach((el) => el.remove());
+      printMount.appendChild(clonedSheet);
+
+      const cleanup = () => {
+        printMount.innerHTML = '';
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+
+      setTimeout(() => {
+        window.print();
+      }, 60);
+    }
+
+    // İlk açılışta paneli doldur
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDashboard();
+      loadEditorFromQuote();
+    });
+  </script>
+</body>
+</html>
